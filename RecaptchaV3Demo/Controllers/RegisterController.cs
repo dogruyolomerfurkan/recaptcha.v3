@@ -2,9 +2,16 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using RecaptchaV3Demo.Models;
 using RecaptchaV3Demo.Services;
+using System.Runtime.ConstrainedExecution;
 
 namespace RecaptchaV3Demo.Controllers;
-
+/// <summary>
+/// Senaryo	SiteKey	SecretKey
+///Her zaman geçer ✅	1x00000000000000000000AA	1x0000000000000000000000000000000AA
+///Backend doğrulama başarısız ❌	1x00000000000000000000AA	2x0000000000000000000000000000000AA
+///Frontend widget engeller ❌	2x00000000000000000000AB	1x0000000000000000000000000000000AA
+///Token zaten kullanılmış ❌	1x00000000000000000000AA	3x0000000000000000000000000000000AA
+/// </summary>
 public class RegisterController : Controller
 {
     private readonly ITurnstileService _turnstileService;

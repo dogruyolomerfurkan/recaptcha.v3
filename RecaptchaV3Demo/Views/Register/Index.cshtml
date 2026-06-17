@@ -41,7 +41,10 @@
                         <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>
 
-                    <div id="cf-turnstile-container"></div>
+                    <div id="cf-turnstile-container" style="display:none"></div>
+                    <div id="turnstile-error" class="alert alert-danger mt-3 d-none">
+                        Güvenlik doğrulaması başarısız oldu. Lütfen sayfayı yenileyip tekrar deneyin.
+                    </div>
 
                     <div class="d-grid mt-4">
                         <button type="submit" id="submitBtn" class="btn btn-primary btn-lg">
@@ -72,13 +75,13 @@
             var submitBtn = document.getElementById('submitBtn');
             var btnText = document.getElementById('btnText');
             var btnSpinner = document.getElementById('btnSpinner');
+            var turnstileError = document.getElementById('turnstile-error');
             var siteKey = '@siteKey';
             var widgetId;
 
             window.onloadTurnstileCallback = function () {
                 widgetId = turnstile.render('#cf-turnstile-container', {
                     sitekey: siteKey,
-                    size: 'invisible',
                     execution: 'execute',
                     callback: function (token) {
                         document.getElementById('CaptchaToken').value = token;
@@ -88,6 +91,7 @@
                         btnText.textContent = 'Kayıt Ol';
                         btnSpinner.classList.add('d-none');
                         submitBtn.disabled = false;
+                        turnstileError.classList.remove('d-none');
                     },
                     'expired-callback': function () {
                         turnstile.reset(widgetId);
@@ -98,6 +102,7 @@
             form.addEventListener('submit', function (e) {
                 e.preventDefault();
 
+                turnstileError.classList.add('d-none');
                 btnText.textContent = 'Doğrulanıyor...';
                 btnSpinner.classList.remove('d-none');
                 submitBtn.disabled = true;
