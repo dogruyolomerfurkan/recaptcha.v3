@@ -1,0 +1,96 @@
+@model RecaptchaV3Demo.Models.RegisterRequest
+@{
+    ViewData["Title"] = "Kayıt Ol";
+    var siteKey = ViewData["SiteKey"]?.ToString() ?? "";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h2 class="mb-4">Kayıt Ol</h2>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <strong>✓</strong> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div asp-validation-summary="All" class="alert alert-danger" style="display:@(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form id="registerForm" asp-controller="Register" asp-action="Index" method="post">
+                    <input type="hidden" asp-for="CaptchaToken" id="CaptchaToken" />
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" placeholder="Adınız ve soyadınız" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" placeholder="ornek@email.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" type="password" class="form-control" placeholder="En az 6 karakter" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" id="submitBtn" class="btn btn-primary btn-lg">
+                            <span id="btnText">Kayıt Ol</span>
+                            <span id="btnSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-3 p-3 bg-light rounded border">
+            <small class="text-muted">
+                <strong>Demo Bilgisi:</strong> Bu sayfa Google'ın
+                <a href="https://developers.google.com/recaptcha/docs/v3" target="_blank">reCAPTCHA v3</a>
+                test key'lerini kullanır. Form submit edildiğinde arka planda görünmez token üretilir
+                ve backend'de doğrulanır.
+            </small>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://www.google.com/recaptcha/api.js?render=@siteKey" async defer></script>
+    <script>
+        (function () {
+            var form = document.getElementById('registerForm');
+            var submitBtn = document.getElementById('submitBtn');
+            var btnText = document.getElementById('btnText');
+            var btnSpinner = document.getElementById('btnSpinner');
+            var siteKey = '@siteKey';
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                btnText.textContent = 'Doğrulanıyor...';
+                btnSpinner.classList.remove('d-none');
+                submitBtn.disabled = true;
+
+                grecaptcha.ready(function () {
+                    grecaptcha.execute(siteKey, { action: 'register' }).then(function (token) {
+                        document.getElementById('CaptchaToken').value = token;
+                        form.submit();
+                    }).catch(function () {
+                        btnText.textContent = 'Kayıt Ol';
+                        btnSpinner.classList.add('d-none');
+                        submitBtn.disabled = false;
+                    });
+                });
+            });
+        })();
+    </script>
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}
