@@ -6,16 +6,16 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-builder.Services.Configure<RecaptchaSettings>(
-    builder.Configuration.GetSection("RecaptchaSettings"));
+builder.Services.Configure<TurnstileSettings>(
+    builder.Configuration.GetSection("TurnstileSettings"));
 
-builder.Services.AddHttpClient("Recaptcha", client =>
+builder.Services.AddHttpClient("Turnstile", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(
-        builder.Configuration.GetValue<int>("RecaptchaSettings:TimeoutSeconds", 5));
+        builder.Configuration.GetValue<int>("TurnstileSettings:TimeoutSeconds", 5));
 });
 
-builder.Services.AddScoped<IRecaptchaService, RecaptchaService>();
+builder.Services.AddScoped<ITurnstileService, TurnstileService>();
 
 var app = builder.Build();
 

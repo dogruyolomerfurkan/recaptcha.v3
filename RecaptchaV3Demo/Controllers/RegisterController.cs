@@ -7,16 +7,16 @@ namespace RecaptchaV3Demo.Controllers;
 
 public class RegisterController : Controller
 {
-    private readonly IRecaptchaService _recaptchaService;
-    private readonly RecaptchaSettings _settings;
+    private readonly ITurnstileService _turnstileService;
+    private readonly TurnstileSettings _settings;
     private readonly ILogger<RegisterController> _logger;
 
     public RegisterController(
-        IRecaptchaService recaptchaService,
-        IOptions<RecaptchaSettings> options,
+        ITurnstileService turnstileService,
+        IOptions<TurnstileSettings> options,
         ILogger<RegisterController> logger)
     {
-        _recaptchaService = recaptchaService;
+        _turnstileService = turnstileService;
         _settings = options.Value;
         _logger = logger;
     }
@@ -37,7 +37,7 @@ public class RegisterController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        var captchaOk = await _recaptchaService.VerifyAsync(model.CaptchaToken);
+        var captchaOk = await _turnstileService.VerifyAsync(model.CaptchaToken);
         if (!captchaOk)
         {
             ModelState.AddModelError(string.Empty, "Captcha doğrulaması başarısız.");
