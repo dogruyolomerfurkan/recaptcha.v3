@@ -44,7 +44,6 @@ public class RegisterController : Controller
             return View(model);
         }
 
-        // Mock kullanıcı oluşturma — gerçek projede DB kaydı yapılır
         _logger.LogInformation("Kullanıcı başarıyla oluşturuldu. Email: {Email}", model.Email);
 
         TempData["SuccessMessage"] = $"Kayıt başarılı! Hoş geldiniz, {model.Name}.";
